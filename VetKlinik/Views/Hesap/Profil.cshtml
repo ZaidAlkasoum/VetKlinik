@@ -1,0 +1,84 @@
+@model ProfilViewModel
+@{
+    ViewData["Title"] = "Hesabım";
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    var rolAdlari = Model.Roller.Select(r => r == Roller.Uye ? "Üye" : r);
+}
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Hesabım</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="kagit">
+            <dl class="bilgi">
+                <dt>Ad Soyad</dt>
+                <dd>@Model.AdSoyad</dd>
+                <dt>E-posta</dt>
+                <dd>@Model.Eposta</dd>
+                <dt>Telefon</dt>
+                <dd>@(Model.Telefon ?? "-")</dd>
+                <dt>Rol</dt>
+                <dd>@string.Join(", ", rolAdlari)</dd>
+            </dl>
+        </div>
+    </div>
+
+    @if (Model.Roller.Contains(Roller.Uye))
+    {
+        <div class="col-lg-7">
+            <div class="kagit">
+                <h2 class="h4">Yapay zekâ asistanı bağlantısı (MCP)</h2>
+                <p>
+                    Claude Desktop, VS Code veya MCP Inspector gibi bir yapay zekâ asistanını kliniğe bağlayabilirsiniz.
+                    Asistan; boş randevu saatlerini sorabilir, aşı takviminizi okuyabilir ve sizin adınıza randevu talebi oluşturabilir.
+                    Asistan sadece sizin hayvanlarınızın bilgilerini görür.
+                </p>
+
+                @if (yeniAnahtar is not null)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Erişim anahtarınız:</strong>
+                        <div class="anahtar-kutu my-2">@yeniAnahtar</div>
+                        Bu anahtar şifre gibidir; kimseyle paylaşmayın. Sayfadan ayrıldığınızda tekrar gösterilmez.
+                    </div>
+                }
+
+                <dl class="bilgi mb-3">
+                    <dt>Sunucu adresi</dt>
+                    <dd><code>@Model.McpAdresi</code></dd>
+                    <dt>Anahtar durumu</dt>
+                    <dd>
+                        @if (Model.McpAnahtariVar)
+                        {
+                            <span>Etkin (oluşturulma: @Model.McpAnahtarTarihi?.ToString("dd.MM.yyyy HH:mm"))</span>
+                        }
+                        else
+                        {
+                            <span>Anahtar oluşturulmadı</span>
+                        }
+                    </dd>
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <form asp-action="AnahtarOlustur" method="post"
+                          data-onay="@(Model.McpAnahtariVar ? "Yeni anahtar oluşturulursa eski anahtar geçersiz olur. Devam edilsin mi?" : null)">
+                        <button type="submit" class="btn btn-primary">@(Model.McpAnahtariVar ? "Yeni anahtar oluştur" : "Anahtar oluştur")</button>
+                    </form>
+                    @if (Model.McpAnahtariVar)
+                    {
+                        <form asp-action="AnahtarSil" method="post" data-onay="Anahtar silinsin mi? Bağlı asistanlar artık erişemez.">
+                            <button type="submit" class="btn btn-outline-danger">Anahtarı sil</button>
+                        </form>
+                    }
+                </div>
+
+                <p class="mb-1">MCP istemcisinde sunucu türü olarak <strong>Streamable HTTP</strong> seçin ve şu başlığı ekleyin:</p>
+                <pre class="kod mb-0">Authorization: Bearer @(yeniAnahtar ?? "vk_...")</pre>
+            </div>
+        </div>
+    }
+</div>
