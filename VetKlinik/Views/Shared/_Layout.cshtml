@@ -1,0 +1,90 @@
+﻿@{
+    var adSoyad = User.FindFirst("AdSoyad")?.Value ?? User.Identity?.Name;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VetKlinik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg vk-ust">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="vk-kunye" aria-hidden="true"></span>VetKlinik</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto">
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Panel" asp-action="Index">Yönetim paneli</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                        }
+                        else if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="Hekim" asp-controller="Panel" asp-action="Index">Bugün</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Hekim" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                        }
+                        else if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimlerimiz</a></li>
+                        }
+                    </ul>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole(Roller.Uye))
+                            {
+                                <a class="btn btn-randevu" asp-area="" asp-controller="Randevular" asp-action="Create">Randevu al</a>
+                            }
+                            <a class="nav-link vk-kullanici px-2" asp-area="" asp-controller="Hesap" asp-action="Profil" title="Hesabım">@adSoyad</a>
+                            <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-light">Çıkış yap</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+                            <a class="btn btn-randevu" asp-area="" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container vk-icerik">
+        <partial name="_Bildirimler" />
+        @RenderBody()
+    </main>
+
+    <footer class="vk-alt">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 VetKlinik Veteriner Kliniği</span>
+            <span>Web Programlama dersi projesi</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

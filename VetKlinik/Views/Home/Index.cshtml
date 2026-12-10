@@ -1,0 +1,90 @@
+﻿@model AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Ana sayfa";
+    var bugun = Model.CalismaSaatleri.FirstOrDefault(c => c.Gun == Model.Simdi.DayOfWeek);
+    var simdiSaat = TimeOnly.FromDateTime(Model.Simdi);
+    string bugunDurum = bugun is null || !bugun.Acik
+        ? "Bugün kapalıyız"
+        : simdiSaat < bugun.Acilis ? $"Bugün açılış saati: {bugun.Acilis:HH:mm}"
+        : simdiSaat < bugun.Kapanis ? $"Şu an açığız. Kapanış saati: {bugun.Kapanis:HH:mm}"
+        : "Bugün için kapandık";
+}
+
+<section class="vk-giris">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+            <h1>Evcil dostunuzun randevusu ve aşı karnesi tek yerde</h1>
+            <p class="lead">Hizmeti ve hekimi seçin, boş saatlerden birini alın. Aşı tarihi yaklaşan dozları karnede görün, randevunuz onaylanınca takip edin.</p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.IsInRole(Roller.Uye))
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Randevular" asp-action="Create">Randevu al</a>
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Hesap" asp-action="Kayit">Üye ol ve randevu al</a>
+                    <a class="btn btn-outline-primary btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş yap</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="saat-tablosu">
+                <h2>Çalışma saatlerimiz</h2>
+                <div class="bugun-durum">@bugunDurum</div>
+                <table>
+                    <tbody>
+                        @foreach (var gun in Model.CalismaSaatleri)
+                        {
+                            <tr class="@(gun.Gun == Model.Simdi.DayOfWeek ? "bugun" : "")">
+                                <td>@Gunler.Ad(gun.Gun)</td>
+                                <td>@(gun.Acik ? $"{gun.Acilis:HH:mm} – {gun.Kapanis:HH:mm}" : "Kapalı")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bolum" id="hizmetler">
+    <h2>Hizmetler ve ücretler</h2>
+    <ul class="tarife">
+        @foreach (var hizmet in Model.Hizmetler)
+        {
+            <li>
+                <div class="satir">
+                    <span class="ad">@hizmet.Ad</span>
+                    <span class="noktalar" aria-hidden="true"></span>
+                    <span class="fiyat">@hizmet.Ucret.ToString("C0")</span>
+                </div>
+                <div class="aciklama">@hizmet.SureDakika dakika. @hizmet.Aciklama</div>
+            </li>
+        }
+    </ul>
+</section>
+
+<section class="bolum" id="hekimler">
+    <h2>Hekimlerimiz</h2>
+    <div class="hekim-listesi">
+        @foreach (var hekim in Model.Veterinerler)
+        {
+            <article class="hekim">
+                <h3>@hekim.AdSoyad</h3>
+                <div class="unvan">@hekim.Unvan</div>
+                <div class="mb-2">
+                    @foreach (var uzmanlik in hekim.UzmanlikAlanlari.OrderBy(u => u.Ad))
+                    {
+                        <span class="etiket">@uzmanlik.Ad</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(hekim.Biyografi))
+                {
+                    <p class="mb-2">@hekim.Biyografi</p>
+                }
+                <p class="text-secondary small mb-0">Verdiği hizmetler: @string.Join(", ", hekim.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</p>
+            </article>
+        }
+    </div>
+</section>

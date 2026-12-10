@@ -1,0 +1,3 @@
+@model RandevuDurumu
+@* Kullanım: <partial name="_DurumRozeti" model="randevu.Durum" /> *@
+<span class="durum durum-@Model.ToString().ToLowerInvariant()">@Model.GorunenAd()</span>
