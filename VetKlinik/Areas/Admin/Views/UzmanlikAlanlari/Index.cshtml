@@ -1,0 +1,49 @@
+@model List<UzmanlikAlani>
+@{
+    ViewData["Title"] = "Uzmanlık alanları";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Uzmanlık alanları</h1>
+        <p>Hekim eklerken veya düzenlerken bu listeden seçim yapılır. Uzmanlıklar ana sayfadaki hekim kartlarında görünür.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Yeni uzmanlık alanı ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>Henüz uzmanlık alanı eklenmedi.</p>
+        <a class="btn btn-primary" asp-action="Create">İlk uzmanlık alanını ekle</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Uzmanlık alanı</th>
+                    <th>Hekim sayısı</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var uzmanlikAlani in Model)
+                {
+                    <tr>
+                        <td><strong>@uzmanlikAlani.Ad</strong></td>
+                        <td>@uzmanlikAlani.Veterinerler.Count</td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@uzmanlikAlani.Id">Düzenle</a>
+                            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@uzmanlikAlani.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

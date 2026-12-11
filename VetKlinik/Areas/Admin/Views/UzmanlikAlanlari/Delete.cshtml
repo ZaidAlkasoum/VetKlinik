@@ -1,0 +1,34 @@
+@model UzmanlikAlani
+@{
+    ViewData["Title"] = "Uzmanlık alanını sil";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <h1>"@Model.Ad" silinsin mi?</h1>
+</div>
+
+<div class="kagit form-dar">
+    @if (Model.Veterinerler.Count > 0)
+    {
+        <p>Bu uzmanlık alanı şu hekimlerin bilgilerinden kaldırılacak (hekimler silinmez):</p>
+        <ul>
+            @foreach (var veteriner in Model.Veterinerler.OrderBy(v => v.AdSoyad))
+            {
+                <li>@veteriner.AdSoyad</li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p>Bu uzmanlık alanına sahip hekim yok.</p>
+    }
+    <p>Bu işlem geri alınamaz.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-danger">Uzmanlık alanını sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>

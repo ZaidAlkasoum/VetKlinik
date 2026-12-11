@@ -1,0 +1,48 @@
+@model CalismaSaati
+@{
+    ViewData["Title"] = "Çalışma saatini düzenle";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>@Gunler.Ad(Model.Gun) çalışma saatleri</h1>
+        <p>Değişiklik sadece yeni randevuları etkiler; alınmış randevular olduğu gibi kalır.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+        <div class="form-check mb-3">
+            <input asp-for="Acik" class="form-check-input" />
+            <label asp-for="Acik" class="form-check-label">Klinik bu gün açık</label>
+        </div>
+
+        @* TimeOnly alanlar için type="time" elle yazılır; yazılmazsa düz metin kutusu çıkar. *@
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Acilis" class="form-label"></label>
+                <input asp-for="Acilis" type="time" class="form-control" />
+                <span asp-validation-for="Acilis" class="field-validation-error"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Kapanis" class="form-label"></label>
+                <input asp-for="Kapanis" type="time" class="form-control" />
+                <span asp-validation-for="Kapanis" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

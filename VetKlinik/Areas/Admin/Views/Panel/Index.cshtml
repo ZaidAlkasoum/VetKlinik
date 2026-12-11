@@ -1,0 +1,124 @@
+@model AdminPanelViewModel
+@{
+    ViewData["Title"] = "Yönetim paneli";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Özet</h1>
+        <p>Bugün @Model.Bugun.ToString("dd.MM.yyyy"), @Gunler.Ad(Model.Bugun.DayOfWeek).</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Randevular" asp-action="Index">Tüm randevular</a>
+</div>
+
+<div class="ozet-sayilar">
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.BugunkuRandevuSayisi</div>
+        <div class="etiket-metin">Bugünkü randevu</div>
+    </div>
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.OnayBekleyenSayisi</div>
+        <div class="etiket-metin">Onay bekleyen randevu</div>
+    </div>
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.EvcilHayvanSayisi</div>
+        <div class="etiket-metin">Kayıtlı evcil hayvan</div>
+    </div>
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.UyeSayisi</div>
+        <div class="etiket-metin">Üye</div>
+    </div>
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.BuAyCiro.ToString("C")</div>
+        <div class="etiket-metin">Bu ayın cirosu (tamamlanan randevular)</div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Onay bekleyen randevular</h2>
+@if (Model.OnayBekleyenRandevular.Count == 0)
+{
+    <div class="kagit bos-durum mb-5">
+        <p>Onay bekleyen randevu yok. Üyeler yeni randevu aldığında burada görünür.</p>
+        <a class="btn btn-outline-primary" asp-controller="Randevular" asp-action="Index">Tüm randevuları gör</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive mb-5">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hayvan</th>
+                    <th>Sahibi</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.OnayBekleyenRandevular)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@randevu.EvcilHayvan?.Ad</td>
+                        <td>@randevu.EvcilHayvan?.Sahip?.AdSoyad</td>
+                        <td>@randevu.Hizmet?.Ad</td>
+                        <td>@randevu.Veteriner?.AdSoyad</td>
+                        <td class="islemler">
+                            @* Onaylama işlemi Randevular sayfasında yapılır; işlem bitince bu sayfaya geri dönülür. *@
+                            <form method="post" asp-area="Admin" asp-controller="Randevular" asp-action="Onayla" asp-route-id="@randevu.Id" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="/Admin/Panel" />
+                                <button type="submit" class="btn btn-primary">Onayla</button>
+                            </form>
+                            <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">İncele</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h4 mb-3">Bugünün randevuları</h2>
+@if (Model.BugununRandevulari.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>Bugün için randevu yok.</p>
+        <a class="btn btn-outline-primary" asp-controller="Randevular" asp-action="Index">Tüm randevuları gör</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Saat</th>
+                    <th>Hayvan</th>
+                    <th>Hekim</th>
+                    <th>Hizmet</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.BugununRandevulari)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("HH:mm") - @randevu.Bitis.ToString("HH:mm")</td>
+                        <td>@randevu.EvcilHayvan?.Ad</td>
+                        <td>@randevu.Veteriner?.AdSoyad</td>
+                        <td>@randevu.Hizmet?.Ad</td>
+                        <td><partial name="_DurumRozeti" model="randevu.Durum" /></td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

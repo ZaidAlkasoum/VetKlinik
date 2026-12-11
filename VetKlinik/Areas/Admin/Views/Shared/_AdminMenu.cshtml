@@ -1,0 +1,25 @@
+@* Yönetim panelinin her sayfasının üstünde görünen sekmeler. Aktif sekme, o anki controller adına göre belirlenir. *@
+@{
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    var sekmeler = new (string Controller, string Baslik)[]
+    {
+        ("Panel", "Özet"),
+        ("Randevular", "Randevular"),
+        ("Veterinerler", "Veterinerler"),
+        ("Hizmetler", "Hizmetler"),
+        ("UzmanlikAlanlari", "Uzmanlık alanları"),
+        ("CalismaSaatleri", "Çalışma saatleri"),
+        ("EvcilHayvanlar", "Evcil hayvanlar"),
+        ("AsiKayitlari", "Aşı kayıtları"),
+        ("Kullanicilar", "Kullanıcılar"),
+        ("Raporlar", "Raporlar")
+    };
+}
+<nav class="alan-menu" aria-label="Yönetim paneli menüsü">
+    @foreach (var sekme in sekmeler)
+    {
+        <a asp-area="Admin" asp-controller="@sekme.Controller" asp-action="Index"
+           class="@(sekme.Controller == aktif ? "aktif" : "")"
+           aria-current="@(sekme.Controller == aktif ? "page" : null)">@sekme.Baslik</a>
+    }
+</nav>

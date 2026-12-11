@@ -1,0 +1,41 @@
+@model List<CalismaSaati>
+@{
+    ViewData["Title"] = "Çalışma saatleri";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Çalışma saatleri</h1>
+        <p>Randevular sadece kliniğin açık olduğu gün ve saatlere alınabilir. Değişiklikler yeni randevuları etkiler; alınmış randevular değişmez.</p>
+    </div>
+</div>
+
+<div class="kagit-tablo table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Durum</th>
+                <th>Açılış</th>
+                <th>Kapanış</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var gun in Model)
+            {
+                <tr>
+                    <td><strong>@Gunler.Ad(gun.Gun)</strong></td>
+                    <td>@(gun.Acik ? "Açık" : "Kapalı")</td>
+                    <td>@(gun.Acik ? gun.Acilis.ToString("HH:mm") : "-")</td>
+                    <td>@(gun.Acik ? gun.Kapanis.ToString("HH:mm") : "-")</td>
+                    <td class="islemler">
+                        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@gun.Id">Düzenle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

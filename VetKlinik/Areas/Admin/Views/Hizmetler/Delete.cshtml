@@ -1,0 +1,40 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti sil";
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <h1>"@Model.Ad" silinsin mi?</h1>
+</div>
+
+<div class="kagit form-dar">
+    @if (randevuSayisi > 0)
+    {
+        <div class="alert alert-warning">
+            Bu hizmete ait @randevuSayisi randevu olduğu için silinemez. Yeni randevu alınmasını engellemek için hizmeti pasif yapabilirsiniz.
+        </div>
+        <div class="form-butonlar">
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle ve pasif yap</a>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    }
+    else
+    {
+        <dl class="bilgi mb-3">
+            <dt>Süre</dt>
+            <dd>@Model.SureDakika dakika</dd>
+            <dt>Ücret</dt>
+            <dd>@Model.Ucret.ToString("C")</dd>
+        </dl>
+        <p>Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <div class="form-butonlar">
+                <button type="submit" class="btn btn-danger">Hizmeti sil</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    }
+</div>

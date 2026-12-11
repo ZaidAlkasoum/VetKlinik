@@ -1,0 +1,31 @@
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <h1>@Model.Ad</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="kagit">
+    <dl class="bilgi">
+        <dt>@Html.DisplayNameFor(m => m.Aciklama)</dt>
+        <dd>@(Model.Aciklama ?? "-")</dd>
+        <dt>@Html.DisplayNameFor(m => m.SureDakika)</dt>
+        <dd>@Model.SureDakika dakika</dd>
+        <dt>@Html.DisplayNameFor(m => m.Ucret)</dt>
+        <dd>@Model.Ucret.ToString("C")</dd>
+        <dt>Durum</dt>
+        <dd>@(Model.Aktif ? "Aktif" : "Pasif")</dd>
+        <dt>Veren hekimler</dt>
+        <dd>@(Model.Veterinerler.Count == 0 ? "Henüz bu hizmeti veren hekim yok" : string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad)))</dd>
+        <dt>Toplam randevu</dt>
+        <dd>@ViewBag.RandevuSayisi</dd>
+    </dl>
+</div>
