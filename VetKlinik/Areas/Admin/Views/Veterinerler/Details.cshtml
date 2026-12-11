@@ -1,0 +1,169 @@
+@model AdminVeterinerDetayViewModel
+@{
+    var veteriner = Model.Veteriner;
+    ViewData["Title"] = veteriner.AdSoyad;
+
+    // Gün seçenekleri pazartesiden başlar: "Pazartesi", "Salı" ...
+    var gunSecenekleri = Gunler.HaftaSirasi
+        .Select(g => new SelectListItem(Gunler.Ad(g), g.ToString()))
+        .ToList();
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>@veteriner.AdSoyad</h1>
+        @if (!string.IsNullOrWhiteSpace(veteriner.Unvan))
+        {
+            <p>@veteriner.Unvan</p>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@veteriner.Id">Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="kagit">
+            <dl class="bilgi">
+                <dt>E-posta</dt>
+                <dd>@veteriner.Kullanici?.Email</dd>
+                <dt>Telefon</dt>
+                <dd>@(veteriner.Telefon ?? "-")</dd>
+                <dt>Durum</dt>
+                <dd>@(veteriner.Aktif ? "Aktif" : "Pasif (yeni randevu alınamaz)")</dd>
+                <dt>Uzmanlık alanları</dt>
+                <dd>
+                    @if (veteriner.UzmanlikAlanlari.Count == 0)
+                    {
+                        <span>-</span>
+                    }
+                    @foreach (var uzmanlik in veteriner.UzmanlikAlanlari.OrderBy(u => u.Ad))
+                    {
+                        <span class="etiket">@uzmanlik.Ad</span>
+                    }
+                </dd>
+                <dt>Verdiği hizmetler</dt>
+                <dd>@string.Join(", ", veteriner.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</dd>
+                <dt>Hakkında</dt>
+                <dd>@(veteriner.Biyografi ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <h2 class="h4">Haftalık müsaitlik</h2>
+        <p class="text-secondary">
+            Üyeler bu hekimden sadece bu saat aralıklarında randevu alabilir. Aralıklar kliniğin
+            <a asp-controller="CalismaSaatleri" asp-action="Index">çalışma saatleri</a> içinde olmalıdır.
+        </p>
+
+        @if (Model.Musaitlikler.Count == 0)
+        {
+            <div class="kagit bos-durum mb-3">
+                <p>Henüz müsaitlik eklenmedi. Müsaitliği olmayan hekime randevu alınamaz; aşağıdaki formdan ekleyin.</p>
+            </div>
+        }
+        else
+        {
+            <div class="kagit-tablo table-responsive mb-3">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Gün</th>
+                            <th>Saat aralığı</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var musaitlik in Model.Musaitlikler)
+                        {
+                            var aralik = $"{Gunler.Ad(musaitlik.Gun)} {musaitlik.Baslangic:HH:mm} - {musaitlik.Bitis:HH:mm}";
+                            <tr>
+                                <td>@Gunler.Ad(musaitlik.Gun)</td>
+                                <td>@musaitlik.Baslangic.ToString("HH:mm") - @musaitlik.Bitis.ToString("HH:mm")</td>
+                                <td class="islemler">
+                                    <form asp-action="MusaitlikSil" asp-route-id="@musaitlik.Id" method="post" class="d-inline"
+                                          data-onay="@aralik müsaitliği silinsin mi? Alınmış randevular etkilenmez.">
+                                        <button type="submit" class="btn btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="kagit">
+            <h3 class="h5 mb-3">Yeni müsaitlik</h3>
+            <form asp-action="MusaitlikEkle" method="post">
+                <input type="hidden" asp-for="YeniMusaitlik.VeterinerId" />
+                <div class="row g-3">
+                    <div class="col-sm-4">
+                        <label asp-for="YeniMusaitlik.Gun" class="form-label"></label>
+                        <select asp-for="YeniMusaitlik.Gun" asp-items="gunSecenekleri" class="form-select"></select>
+                    </div>
+                    @* TimeOnly alanlar için type="time" elle yazılır; yazılmazsa düz metin kutusu çıkar. *@
+                    <div class="col-sm-4">
+                        <label asp-for="YeniMusaitlik.Baslangic" class="form-label"></label>
+                        <input asp-for="YeniMusaitlik.Baslangic" type="time" class="form-control" />
+                        <span asp-validation-for="YeniMusaitlik.Baslangic" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-sm-4">
+                        <label asp-for="YeniMusaitlik.Bitis" class="form-label"></label>
+                        <input asp-for="YeniMusaitlik.Bitis" type="time" class="form-control" />
+                        <span asp-validation-for="YeniMusaitlik.Bitis" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">Müsaitliği ekle</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4 mt-5 mb-3">Yaklaşan randevular</h2>
+@if (Model.YaklasanRandevular.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>Bu hekimin yaklaşan randevusu yok.</p>
+        <a class="btn btn-outline-primary" asp-controller="Randevular" asp-action="Index">Tüm randevuları gör</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.YaklasanRandevular)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@randevu.EvcilHayvan?.Ad</td>
+                        <td>@randevu.Hizmet?.Ad</td>
+                        <td><partial name="_DurumRozeti" model="randevu.Durum" /></td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

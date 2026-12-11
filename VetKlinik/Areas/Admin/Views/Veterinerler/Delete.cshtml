@@ -1,0 +1,41 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Hekimi sil";
+    int randevuSayisi = ViewBag.RandevuSayisi;
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <h1>"@Model.AdSoyad" silinsin mi?</h1>
+</div>
+
+<div class="kagit form-dar">
+    @if (randevuSayisi > 0)
+    {
+        <div class="alert alert-warning">
+            Bu hekime ait @randevuSayisi randevu olduğu için silinemez. Yeni randevu alınmasını engellemek için hekimi pasif yapabilirsiniz.
+        </div>
+        <div class="form-butonlar">
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle ve pasif yap</a>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    }
+    else
+    {
+        <dl class="bilgi mb-3">
+            <dt>Unvan</dt>
+            <dd>@(Model.Unvan ?? "-")</dd>
+            <dt>E-posta</dt>
+            <dd>@Model.Kullanici?.Email</dd>
+        </dl>
+        <p>Hekimin giriş hesabı ve haftalık müsaitlik saatleri de silinir. Uyguladığı aşı kayıtları silinmez; bu kayıtlarda uygulayan hekim bilgisi boş kalır.</p>
+        <p>Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <div class="form-butonlar">
+                <button type="submit" class="btn btn-danger">Hekimi sil</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    }
+</div>

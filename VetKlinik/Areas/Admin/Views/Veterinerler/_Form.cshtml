@@ -1,0 +1,118 @@
+@model VeterinerFormViewModel
+@* Ekleme ve düzenleme sayfalarının ortak form alanları.
+   Yeni hekimde (Id = 0) e-posta ve şifre girilir; düzenlemede e-posta değiştirilemez, şifre isteğe bağlıdır. *@
+@{
+    bool yeniHekim = Model.Id == 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+<h2 class="h5">Giriş hesabı</h2>
+<p class="small text-secondary">Hekim kendi paneline bu e-posta adresi ve şifreyle giriş yapar.</p>
+<div class="row">
+    <div class="col-sm-7 mb-3">
+        <label asp-for="Eposta" class="form-label"></label>
+        @if (yeniHekim)
+        {
+            <input asp-for="Eposta" class="form-control" autocomplete="off" />
+        }
+        else
+        {
+            <input asp-for="Eposta" class="form-control" readonly />
+            <div class="form-text">E-posta adresi değiştirilemez.</div>
+        }
+        <span asp-validation-for="Eposta" class="field-validation-error"></span>
+    </div>
+    <div class="col-sm-5 mb-3">
+        @if (yeniHekim)
+        {
+            <label asp-for="Sifre" class="form-label"></label>
+            @* Şifre sadece yeni hekimde zorunlu olduğu için tarayıcı tarafındaki "zorunlu" kuralı burada eklenir. *@
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" data-val-required="Şifre zorunludur." />
+        }
+        else
+        {
+            <label asp-for="Sifre" class="form-label">Yeni şifre</label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <div class="form-text">Boş bırakırsanız şifre değişmez.</div>
+        }
+        <span asp-validation-for="Sifre" class="field-validation-error"></span>
+    </div>
+</div>
+
+<h2 class="h5 mt-3">Hekim bilgileri</h2>
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label"></label>
+    <input asp-for="AdSoyad" class="form-control" />
+    <span asp-validation-for="AdSoyad" class="field-validation-error"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input asp-for="Unvan" class="form-control" placeholder="Örn. Vet. Hekim" />
+        <span asp-validation-for="Unvan" class="field-validation-error"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Biyografi" class="form-label"></label>
+    <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Biyografi" class="field-validation-error"></span>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="Aktif" class="form-check-input" />
+    <label asp-for="Aktif" class="form-check-label">Aktif (randevu alınabilir)</label>
+</div>
+
+<fieldset class="mb-4">
+    <legend class="form-label fs-6">Uzmanlık alanları</legend>
+    @if (Model.UzmanlikAlanlari.Count == 0)
+    {
+        <p class="small text-secondary mb-0">
+            Henüz uzmanlık alanı yok. İsterseniz önce <a asp-controller="UzmanlikAlanlari" asp-action="Create">uzmanlık alanı ekleyin</a>.
+        </p>
+    }
+    @foreach (var uzmanlik in Model.UzmanlikAlanlari)
+    {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="uzmanlik-@uzmanlik.Id"
+                   name="SeciliUzmanlikIdleri" value="@uzmanlik.Id"
+                   checked="@Model.SeciliUzmanlikIdleri.Contains(uzmanlik.Id)" />
+            <label class="form-check-label" for="uzmanlik-@uzmanlik.Id">@uzmanlik.Ad</label>
+        </div>
+    }
+</fieldset>
+
+<fieldset>
+    <legend class="form-label fs-6">Verdiği hizmetler</legend>
+    <p class="small text-secondary mb-2">En az bir hizmet seçin. Üyeler bu hekimden sadece seçilen hizmetler için randevu alabilir.</p>
+    @if (Model.Hizmetler.Count == 0)
+    {
+        <p class="small text-secondary mb-0">
+            Henüz hizmet yok. Önce <a asp-controller="Hizmetler" asp-action="Create">hizmet ekleyin</a>.
+        </p>
+    }
+    @foreach (var hizmet in Model.Hizmetler)
+    {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="hizmet-@hizmet.Id"
+                   name="SeciliHizmetIdleri" value="@hizmet.Id"
+                   checked="@Model.SeciliHizmetIdleri.Contains(hizmet.Id)" />
+            <label class="form-check-label" for="hizmet-@hizmet.Id">
+                @hizmet.Ad
+                @if (!hizmet.Aktif)
+                {
+                    <span class="small text-secondary">(pasif)</span>
+                }
+            </label>
+        </div>
+    }
+    <span asp-validation-for="SeciliHizmetIdleri" class="field-validation-error"></span>
+</fieldset>

@@ -1,0 +1,67 @@
+@model AdminKullanicilarViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Kullanıcılar</h1>
+        <p>
+            Sisteme kayıtlı tüm hesaplar. Üyeler kendileri kayıt olur; hekim hesapları
+            <a asp-controller="Veterinerler" asp-action="Index">Veterinerler</a> sayfasından açılır.
+        </p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3" role="search">
+    <div class="col-sm-8 col-md-6 col-lg-4">
+        <label for="arama" class="visually-hidden">Ad veya e-posta ile ara</label>
+        <input type="search" id="arama" name="arama" value="@Model.Arama" class="form-control" placeholder="Ad veya e-posta ile ara" />
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Arama))
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index">Aramayı temizle</a>
+        }
+    </div>
+</form>
+
+@if (Model.Kullanicilar.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>"@Model.Arama" aramasına uyan kullanıcı bulunamadı.</p>
+        <a class="btn btn-primary" asp-action="Index">Tüm kullanıcıları göster</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Telefon</th>
+                    <th>Rol</th>
+                    <th>Evcil hayvan sayısı</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kullanici in Model.Kullanicilar)
+                {
+                    <tr>
+                        <td><strong>@kullanici.AdSoyad</strong></td>
+                        <td>@kullanici.Eposta</td>
+                        <td>@(kullanici.Telefon ?? "-")</td>
+                        <td>@string.Join(", ", kullanici.Roller.Select(r => r == Roller.Uye ? "Üye" : r))</td>
+                        <td>@kullanici.EvcilHayvanSayisi</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-secondary mt-2">@Model.Kullanicilar.Count kullanıcı listelendi.</p>
+}

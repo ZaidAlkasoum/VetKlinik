@@ -1,0 +1,27 @@
+@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Yeni hekim";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Yeni hekim</h1>
+        <p>Hekim için bir giriş hesabı da açılır. Kaydettikten sonra hekimin haftalık müsaitlik saatlerini ekleyin.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Hekimi ekle</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
