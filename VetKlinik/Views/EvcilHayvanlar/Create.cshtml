@@ -1,0 +1,25 @@
+@model UyeEvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = "Yeni evcil hayvan";
+}
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Yeni evcil hayvan</h1>
+        <p>Hayvanınızı ekledikten sonra randevu alabilir ve aşı karnesini takip edebilirsiniz.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <partial name="_Form" model="Model" />
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Hayvanı kaydet</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

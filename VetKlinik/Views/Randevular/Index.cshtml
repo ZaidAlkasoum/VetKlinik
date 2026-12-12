@@ -1,0 +1,115 @@
+@model UyeRandevuListesiViewModel
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Randevularım</h1>
+        <p>Randevu talebiniz hekim onayladığında kesinleşir. Saati gelmemiş randevularınızı iptal edebilirsiniz.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Randevu al</a>
+</div>
+
+<h2 class="h3 mb-3">Yaklaşan randevular</h2>
+@if (Model.Yaklasan.Count == 0)
+{
+    <div class="kagit bos-durum mb-4">
+        <p>Yaklaşan randevunuz yok. Hizmeti ve günü seçip boş saatlerden birini alabilirsiniz.</p>
+        <a class="btn btn-primary" asp-action="Create">Randevu al</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive mb-4">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih ve saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.Yaklasan)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@randevu.EvcilHayvan!.Ad</td>
+                        <td>@randevu.Hizmet!.Ad</td>
+                        <td>@randevu.Veteriner!.AdSoyad</td>
+                        <td class="text-end">@randevu.Ucret.ToString("C")</td>
+                        <td>
+                            <partial name="_DurumRozeti" model="randevu.Durum" />
+                            @if (randevu.Durum == RandevuDurumu.Reddedildi && !string.IsNullOrWhiteSpace(randevu.RetNedeni))
+                            {
+                                <div class="small text-secondary mt-1">@randevu.RetNedeni</div>
+                            }
+                        </td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                            @if (UyeYardimcilari.IptalEdilebilir(randevu, Model.Simdi))
+                            {
+                                <form asp-action="Iptal" asp-route-id="@randevu.Id" method="post" class="d-inline" data-onay="Randevu iptal edilsin mi?">
+                                    <button type="submit" class="btn btn-outline-danger">İptal et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h3 mb-3">Geçmiş randevular</h2>
+@if (Model.Gecmis.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>Geçmiş randevunuz yok.</p>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih ve saat</th>
+                    <th>Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.Gecmis)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@randevu.EvcilHayvan!.Ad</td>
+                        <td>@randevu.Hizmet!.Ad</td>
+                        <td>@randevu.Veteriner!.AdSoyad</td>
+                        <td class="text-end">@randevu.Ucret.ToString("C")</td>
+                        <td>
+                            <partial name="_DurumRozeti" model="randevu.Durum" />
+                            @if (randevu.Durum == RandevuDurumu.Reddedildi && !string.IsNullOrWhiteSpace(randevu.RetNedeni))
+                            {
+                                <div class="small text-secondary mt-1">@randevu.RetNedeni</div>
+                            }
+                        </td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

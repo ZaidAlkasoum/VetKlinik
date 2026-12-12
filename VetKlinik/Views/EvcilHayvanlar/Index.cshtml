@@ -1,0 +1,62 @@
+@model List<UyeHayvanKartiViewModel>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+}
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Hayvanlarım</h1>
+        <p>Aşı karnesini açmak veya randevu almak için hayvanınızı seçin.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Hayvan ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>Henüz evcil hayvan eklemediniz. Randevu alabilmek için önce hayvanınızı ekleyin.</p>
+        <a class="btn btn-primary" asp-action="Create">Hayvan ekle</a>
+    </div>
+}
+else
+{
+    <div class="hayvan-listesi">
+        @foreach (var kart in Model)
+        {
+            var hayvan = kart.Hayvan;
+            <article class="hayvan-karti">
+                @if (hayvan.FotografYolu is not null)
+                {
+                    <img class="hayvan-foto" src="@hayvan.FotografYolu" alt="@hayvan.Ad fotoğrafı" />
+                }
+                else
+                {
+                    <div class="hayvan-monogram" aria-hidden="true">@hayvan.Ad.Substring(0, 1).ToUpper()</div>
+                }
+                <div class="govde">
+                    <h3>@hayvan.Ad</h3>
+                    <div class="text-secondary">@(string.IsNullOrWhiteSpace(hayvan.Irk) ? hayvan.Tur : $"{hayvan.Tur}, {hayvan.Irk}")</div>
+                    <div class="mb-2">@kart.Yas, @hayvan.Kilo.ToString("0.##") kg</div>
+
+                    @if (kart.SiradakiAsi is not null)
+                    {
+                        <div class="small"><strong>Sıradaki aşı:</strong> @kart.SiradakiAsi.AsiAdi, Tarih: @kart.SiradakiAsi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+                    }
+                    @if (kart.GecikenAsiSayisi > 0)
+                    {
+                        <div class="small text-danger"><strong>@kart.GecikenAsiSayisi aşının tarihi geçti.</strong></div>
+                    }
+                    @if (kart.SiradakiRandevu is not null)
+                    {
+                        <div class="small"><strong>Sıradaki randevu:</strong> @kart.SiradakiRandevu.Baslangic.ToString("dd.MM.yyyy HH:mm"), @kart.SiradakiRandevu.Hizmet!.Ad</div>
+                    }
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@hayvan.Id">Karneyi aç</a>
+                        <a class="btn btn-primary" asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id">Randevu al</a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

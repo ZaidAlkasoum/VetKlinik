@@ -1,0 +1,58 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu ayrıntıları";
+    bool iptalEdilebilir = ViewBag.IptalEdilebilir;
+}
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Randevu ayrıntıları</h1>
+        @if (Model.Durum == RandevuDurumu.Bekliyor)
+        {
+            <p>Randevu talebiniz hekimin onayını bekliyor.</p>
+        }
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Randevularıma dön</a>
+</div>
+
+<div class="kagit form-dar">
+    <dl class="bilgi">
+        <dt>Durum</dt>
+        <dd><partial name="_DurumRozeti" model="Model.Durum" /></dd>
+        <dt>Tarih ve saat</dt>
+        <dd>@Model.Baslangic.ToString("dd.MM.yyyy HH:mm") - @Model.Bitis.ToString("HH:mm")</dd>
+        <dt>Evcil hayvan</dt>
+        <dd><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan!.Ad</a></dd>
+        <dt>Hizmet</dt>
+        <dd>@Model.Hizmet!.Ad</dd>
+        <dt>Süre</dt>
+        <dd>@Model.SureDakika dakika</dd>
+        <dt>Ücret</dt>
+        <dd>@Model.Ucret.ToString("C")</dd>
+        <dt>Hekim</dt>
+        <dd>@Model.Veteriner!.Unvan @Model.Veteriner.AdSoyad</dd>
+        <dt>Notunuz</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Model.SahipNotu) ? "-" : Model.SahipNotu)</dd>
+        @if (Model.Durum == RandevuDurumu.Reddedildi)
+        {
+            <dt>Ret nedeni</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.RetNedeni) ? "Belirtilmedi" : Model.RetNedeni)</dd>
+        }
+        @if (Model.Durum == RandevuDurumu.Tamamlandi)
+        {
+            <dt>Muayene notu</dt>
+            <dd>@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+        }
+        <dt>Talep tarihi</dt>
+        <dd>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+    </dl>
+
+    @if (iptalEdilebilir)
+    {
+        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" data-onay="Randevu iptal edilsin mi?">
+            <div class="form-butonlar">
+                <button type="submit" class="btn btn-outline-danger">Randevuyu iptal et</button>
+            </div>
+        </form>
+    }
+</div>

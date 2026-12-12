@@ -1,0 +1,36 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Hayvanı sil";
+    int randevuSayisi = ViewBag.RandevuSayisi;
+    int asiKaydiSayisi = ViewBag.AsiKaydiSayisi;
+}
+
+<div class="sayfa-baslik">
+    <h1>"@Model.Ad" silinsin mi?</h1>
+</div>
+
+<div class="kagit form-dar">
+    <dl class="bilgi mb-3">
+        <dt>Türü</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Model.Irk) ? Model.Tur : $"{Model.Tur}, {Model.Irk}")</dd>
+        <dt>Randevular</dt>
+        <dd>@randevuSayisi</dd>
+        <dt>Aşı kayıtları</dt>
+        <dd>@asiKaydiSayisi</dd>
+    </dl>
+
+    @if (randevuSayisi > 0 || asiKaydiSayisi > 0)
+    {
+        <div class="alert alert-warning">
+            Hayvanla birlikte @randevuSayisi randevu ve @asiKaydiSayisi aşı kaydı da silinecek.
+        </div>
+    }
+    <p>Bu işlem geri alınamaz.</p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-danger">Hayvanı sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </div>
+    </form>
+</div>

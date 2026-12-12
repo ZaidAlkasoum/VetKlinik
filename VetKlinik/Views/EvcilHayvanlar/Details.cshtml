@@ -1,0 +1,178 @@
+@model UyeHayvanDetayViewModel
+@{
+    var hayvan = Model.Takvim.Hayvan;
+    var siradaki = Model.Takvim.Yaklasan.FirstOrDefault();
+    ViewData["Title"] = hayvan.Ad;
+}
+
+<div class="kagit mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-sm-4 col-lg-3">
+            @if (hayvan.FotografYolu is not null)
+            {
+                <img class="hayvan-foto rounded-3" src="@hayvan.FotografYolu" alt="@hayvan.Ad fotoğrafı" />
+            }
+            else
+            {
+                <div class="hayvan-monogram rounded-3" aria-hidden="true">@hayvan.Ad.Substring(0, 1).ToUpper()</div>
+            }
+        </div>
+        <div class="col-sm-8 col-lg-9">
+            <h1 class="mb-3">@hayvan.Ad</h1>
+            <dl class="bilgi mb-3">
+                <dt>Türü</dt>
+                <dd>@hayvan.Tur</dd>
+                <dt>Irkı</dt>
+                <dd>@(hayvan.Irk ?? "-")</dd>
+                <dt>Doğum tarihi</dt>
+                <dd>@hayvan.DogumTarihi.ToString("dd.MM.yyyy") (@Model.Yas)</dd>
+                <dt>Kilo</dt>
+                <dd>@hayvan.Kilo.ToString("0.##") kg</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id">Randevu al</a>
+                <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@hayvan.Id">Düzenle</a>
+                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@hayvan.Id">Sil</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (siradaki is null && Model.Takvim.Geciken.Count == 0)
+{
+    <p class="text-secondary">Yaklaşan veya tarihi geçen aşı yok.</p>
+}
+else
+{
+    <div class="karne-ozet">
+        @if (siradaki is not null)
+        {
+            var dozTarihi = siradaki.SonrakiDozTarihi!.Value; // yaklaşan aşılarda bu tarih her zaman doludur
+            var kalanGun = dozTarihi.DayNumber - Model.Bugun.DayNumber;
+            <div class="kutu kutu-yaklasan">
+                <strong>Sıradaki aşı</strong>
+                @siradaki.AsiAdi, Tarih: @dozTarihi.ToString("dd.MM.yyyy"), @(kalanGun == 0 ? "bugün" : $"{kalanGun} gün sonra")
+            </div>
+        }
+        @if (Model.Takvim.Geciken.Count > 0)
+        {
+            <div class="kutu kutu-geciken">
+                <strong>Tarihi geçen aşılar</strong>
+                @foreach (var asi in Model.Takvim.Geciken)
+                {
+                    <div>@asi.AsiAdi, Tarihi geçti: @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+                }
+            </div>
+        }
+    </div>
+}
+
+<section class="karne mb-4">
+    <h2>Aşı karnesi</h2>
+    <p class="text-secondary">Aşı kayıtları hekimlerimiz tarafından girilir.</p>
+
+    @if (Model.Takvim.Gecmis.Count == 0)
+    {
+        <p class="mb-0">Henüz aşı kaydı yok.</p>
+    }
+    else
+    {
+        @* Önce yaklaşan dozlar, sonra tarihi geçenler, en sonda yapılan tüm aşılar (en yeniden eskiye) *@
+        foreach (var asi in Model.Takvim.Yaklasan)
+        {
+            var dozTarihi = asi.SonrakiDozTarihi!.Value;
+            var kalanGun = dozTarihi.DayNumber - Model.Bugun.DayNumber;
+            <div class="karne-satir">
+                <div class="muhur muhur-yaklasan">
+                    <span class="gun">@dozTarihi.ToString("dd.MM")</span>
+                    <span class="yil">@dozTarihi.ToString("yyyy")</span>
+                </div>
+                <div>
+                    <div class="asi-adi">@asi.AsiAdi</div>
+                    <div class="detay">Sonraki doz, @(kalanGun == 0 ? "bugün" : $"{kalanGun} gün sonra")</div>
+                </div>
+            </div>
+        }
+
+        foreach (var asi in Model.Takvim.Geciken)
+        {
+            var dozTarihi = asi.SonrakiDozTarihi!.Value;
+            <div class="karne-satir">
+                <div class="muhur muhur-geciken">
+                    <span class="gun">@dozTarihi.ToString("dd.MM")</span>
+                    <span class="yil">@dozTarihi.ToString("yyyy")</span>
+                </div>
+                <div>
+                    <div class="asi-adi">@asi.AsiAdi</div>
+                    <div class="detay">Sonraki doz, tarihi geçti. Aşı için randevu alabilirsiniz.</div>
+                </div>
+            </div>
+        }
+
+        foreach (var asi in Model.Takvim.Gecmis)
+        {
+            <div class="karne-satir">
+                <div class="muhur">
+                    <span class="gun">@asi.YapilmaTarihi.ToString("dd.MM")</span>
+                    <span class="yil">@asi.YapilmaTarihi.ToString("yyyy")</span>
+                </div>
+                <div>
+                    <div class="asi-adi">@asi.AsiAdi</div>
+                    <div class="detay">
+                        @if (asi.Veteriner is not null)
+                        {
+                            <span>Uygulayan: @asi.Veteriner.AdSoyad.</span>
+                        }
+                        @if (asi.SonrakiDozTarihi is not null)
+                        {
+                            <span>Sonraki doz: @asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy").</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(asi.Notlar))
+                        {
+                            <span>Not: @asi.Notlar</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</section>
+
+<h2 class="h3 mb-3">Randevular</h2>
+@if (Model.Randevular.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>@hayvan.Ad için henüz randevu alınmadı.</p>
+        <a class="btn btn-primary" asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@hayvan.Id">Randevu al</a>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih ve saat</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.Randevular)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@randevu.Hizmet!.Ad</td>
+                        <td>@randevu.Veteriner!.AdSoyad</td>
+                        <td><partial name="_DurumRozeti" model="randevu.Durum" /></td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

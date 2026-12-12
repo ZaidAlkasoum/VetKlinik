@@ -1,0 +1,191 @@
+@model UyeRandevuOlusturViewModel
+@{
+    ViewData["Title"] = "Randevu al";
+    List<SelectListItem> hayvanlar = ViewBag.Hayvanlar;
+    List<SelectListItem> hizmetler = ViewBag.Hizmetler;
+}
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Randevu al</h1>
+        <p>Hayvanınızı, hizmeti ve günü seçin, ardından boş saatlerden birini işaretleyin. Randevunuz hekim onayladığında kesinleşir.</p>
+    </div>
+</div>
+
+@if (hayvanlar.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>Randevu alabilmek için önce evcil hayvanınızı eklemelisiniz.</p>
+        <a class="btn btn-primary" asp-controller="EvcilHayvanlar" asp-action="Create">Hayvan ekle</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="kagit">
+                <form asp-action="Create" method="post" id="randevuFormu">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="hayvanlar" class="form-select">
+                            <option value="">Hayvan seçin</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" asp-items="hizmetler" class="form-select">
+                            <option value="">Hizmet seçin</option>
+                        </select>
+                        <span asp-validation-for="HizmetId" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        @* Geçmiş bir gün seçilirse boş saat listesi boş gelir; sunucu da geçmiş saate randevu vermez *@
+                        <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                        <span asp-validation-for="Tarih" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SahipNotu" class="form-label"></label>
+                        <textarea asp-for="SahipNotu" class="form-control" rows="3" placeholder="Örn. Kulak arkasında kızarıklık var."></textarea>
+                        <span asp-validation-for="SahipNotu" class="field-validation-error"></span>
+                    </div>
+
+                    @* Hekim ve saat, sağdaki boş saatlerden biri seçilince JavaScript ile doldurulur *@
+                    <input type="hidden" asp-for="VeterinerId" />
+                    <input type="hidden" asp-for="Baslangic" />
+
+                    <p id="secimOzeti" class="fw-semibold mb-1" aria-live="polite"></p>
+                    <span asp-validation-for="Baslangic" id="saatHatasi" class="field-validation-error"></span>
+
+                    <div class="form-butonlar">
+                        <button type="submit" class="btn btn-primary">Randevu al</button>
+                        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="kagit">
+                <h2 class="h4">Boş saatler</h2>
+                <div id="saatSecici" class="saat-secici">
+                    <p class="text-secondary mb-0">Boş saatleri görmek için hizmet ve tarih seçin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Hizmet veya tarih değişince boş saatler REST API'den alınır: GET /api/veterinerler/uygun?hizmetId=1&tarih=2026-12-10
+        $(function () {
+            var $hizmet = $('#HizmetId');
+            var $tarih = $('#Tarih');
+            var $veterinerId = $('#VeterinerId');
+            var $baslangic = $('#Baslangic');
+            var $saatSecici = $('#saatSecici');
+            var $secimOzeti = $('#secimOzeti');
+            var $saatHatasi = $('#saatHatasi');
+
+            function secimiTemizle() {
+                $veterinerId.val('');
+                $baslangic.val('');
+                $secimOzeti.text('');
+            }
+
+            function mesajGoster(metin) {
+                $saatSecici.empty().append($('<p class="text-secondary mb-0"></p>').text(metin));
+            }
+
+            // API'den gelen saat "2026-12-10T09:00:00" biçimindedir
+            function saatMetni(saat) {
+                return saat.substring(11, 16); // "09:00"
+            }
+
+            function tarihSaatMetni(saat) {
+                return saat.substring(8, 10) + '.' + saat.substring(5, 7) + '.' + saat.substring(0, 4) + ' ' + saatMetni(saat); // "10.12.2026 09:00"
+            }
+
+            function saatleriGoster(hekimler) {
+                if (hekimler.length === 0) {
+                    mesajGoster('Bu gün için boş saat yok. Başka bir gün seçin.');
+                    return;
+                }
+
+                $saatSecici.empty();
+                $.each(hekimler, function (i, hekim) {
+                    var $blok = $('<div class="hekim-saatleri"></div>');
+                    $blok.append($('<strong></strong>').text(hekim.veterinerAdi));
+                    if (hekim.unvan) {
+                        $blok.append($('<span class="text-secondary ms-2"></span>').text(hekim.unvan));
+                    }
+
+                    var $saatler = $('<div class="saatler"></div>');
+                    $.each(hekim.saatler, function (j, saat) {
+                        var id = 'saat-' + hekim.veterinerId + '-' + j;
+                        var $radyo = $('<input type="radio" class="btn-check" name="slot" autocomplete="off">')
+                            .attr('id', id)
+                            .val(hekim.veterinerId + '|' + saat)
+                            .data('hekimAdi', hekim.veterinerAdi);
+                        var $etiket = $('<label class="btn btn-saat"></label>')
+                            .attr('for', id)
+                            .text(saatMetni(saat));
+                        $saatler.append($radyo, $etiket);
+                    });
+
+                    $blok.append($saatler);
+                    $saatSecici.append($blok);
+                });
+            }
+
+            function saatleriYukle() {
+                secimiTemizle();
+                if (!$hizmet.val() || !$tarih.val()) {
+                    mesajGoster('Boş saatleri görmek için hizmet ve tarih seçin.');
+                    return;
+                }
+
+                mesajGoster('Yükleniyor…');
+                $.getJSON('/api/veterinerler/uygun', { hizmetId: $hizmet.val(), tarih: $tarih.val() })
+                    .done(saatleriGoster)
+                    .fail(function (istek) {
+                        var mesaj = istek.responseJSON && istek.responseJSON.mesaj ? istek.responseJSON.mesaj : 'Boş saatler alınamadı.';
+                        mesajGoster(mesaj);
+                    });
+            }
+
+            // Bir saat seçilince hekim ve başlangıç saati gizli alanlara yazılır
+            $saatSecici.on('change', 'input[name="slot"]', function () {
+                var parcalar = $(this).val().split('|'); // "1|2026-12-10T09:00:00"
+                $veterinerId.val(parcalar[0]);
+                $baslangic.val(parcalar[1]);
+                $secimOzeti.text('Seçilen: ' + $(this).data('hekimAdi') + ', ' + tarihSaatMetni(parcalar[1]));
+                $saatHatasi.text('');
+            });
+
+            $hizmet.on('change', saatleriYukle);
+            $tarih.on('change', saatleriYukle);
+
+            // jQuery Validation gizli alanları kontrol etmez; saat seçilmeden form gönderilmesin
+            $('#randevuFormu').on('submit', function (olay) {
+                if (!$veterinerId.val() || !$baslangic.val()) {
+                    olay.preventDefault();
+                    $saatHatasi.text('Lütfen boş saatlerden birini seçin.');
+                }
+            });
+
+            // Sayfa açılırken hizmet ve tarih seçiliyse (örn. hatalı gönderimden sonra) saatleri hemen yükle
+            if ($hizmet.val() && $tarih.val()) {
+                saatleriYukle();
+            }
+        });
+    </script>
+}
