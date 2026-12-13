@@ -1,0 +1,102 @@
+@model AdminEvcilHayvanListeViewModel
+@{
+    ViewData["Title"] = "Evcil hayvanlar";
+    bool aramaVar = !string.IsNullOrWhiteSpace(Model.Arama);
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Evcil hayvanlar</h1>
+        <p>Klinikte kayıtlı tüm hayvanlar. Aşı karnesi ve randevu geçmişi için hayvanın detayını açın.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Yeni hayvan ekle</a>
+</div>
+
+<form asp-action="Index" method="get" class="kagit mb-3" role="search">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-8 col-lg-6">
+            <label asp-for="Arama" class="form-label"></label>
+            <input asp-for="Arama" type="search" class="form-control" placeholder="Hayvan adı, sahip adı veya e-posta" />
+        </div>
+        <div class="col-md-4 col-lg-6 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Ara</button>
+            @if (aramaVar)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index">Aramayı temizle</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="kagit bos-durum">
+        @if (aramaVar)
+        {
+            <p>"@Model.Arama" aramasına uyan hayvan bulunamadı.</p>
+            <a class="btn btn-outline-secondary" asp-action="Index">Tüm hayvanları göster</a>
+        }
+        else
+        {
+            <p>Henüz kayıtlı evcil hayvan yok.</p>
+            <a class="btn btn-primary" asp-action="Create">İlk hayvanı ekle</a>
+        }
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><span class="visually-hidden">Fotoğraf</span></th>
+                    <th>Adı</th>
+                    <th>Tür / ırk</th>
+                    <th>Yaş</th>
+                    <th class="text-end">Kilo</th>
+                    <th>Sahibi</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hayvan in Model.Hayvanlar)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(hayvan.FotografYolu))
+                            {
+                                <img class="hayvan-foto-kucuk" src="@hayvan.FotografYolu" alt="" />
+                            }
+                            else
+                            {
+                                @* Fotoğraf yoksa adın ilk harfi gösterilir *@
+                                <span class="hayvan-monogram hayvan-foto-kucuk fs-5" aria-hidden="true">@hayvan.Ad.Substring(0, 1).ToUpper()</span>
+                            }
+                        </td>
+                        <td><strong>@hayvan.Ad</strong></td>
+                        <td>
+                            @hayvan.Tur
+                            @if (!string.IsNullOrWhiteSpace(hayvan.Irk))
+                            {
+                                <div class="small text-secondary">@hayvan.Irk</div>
+                            }
+                        </td>
+                        <td>@AdminYasHesabi.Yas(hayvan.DogumTarihi)</td>
+                        <td class="text-end">@hayvan.Kilo.ToString("0.##") kg</td>
+                        <td>
+                            @hayvan.Sahip!.AdSoyad
+                            <div class="small text-secondary">@hayvan.Sahip.Email</div>
+                        </td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@hayvan.Id">Detay</a>
+                            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@hayvan.Id">Düzenle</a>
+                            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@hayvan.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

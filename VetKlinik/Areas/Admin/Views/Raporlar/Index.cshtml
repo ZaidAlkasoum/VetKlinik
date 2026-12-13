@@ -1,0 +1,84 @@
+@model AdminRaporViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+    bool tarihlerGecerli = ViewData.ModelState.IsValid;
+
+    // Aynı rapor REST API'den JSON olarak da alınabilir (tarih biçimi: yyyy-MM-dd).
+    var apiAdresi = $"/api/raporlar/hizmetler?baslangic={Model.Baslangic:yyyy-MM-dd}&bitis={Model.Bitis:yyyy-MM-dd}";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Hizmet raporu</h1>
+        <p>Seçilen tarih aralığında her hizmetin randevu sayısı ve cirosu. Tarih seçilmezse bu ayın raporu gösterilir.</p>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="kagit mb-3">
+    <div class="row g-3 align-items-start">
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="Baslangic" class="form-label"></label>
+            @* DateOnly için tarih seçici; değer yyyy-MM-dd biçiminde gönderilir. *@
+            <input asp-for="Baslangic" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+            <span asp-validation-for="Baslangic" class="field-validation-error"></span>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="Bitis" class="form-label"></label>
+            <input asp-for="Bitis" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+            <span asp-validation-for="Bitis" class="field-validation-error"></span>
+        </div>
+        <div class="col-lg-3 align-self-lg-end">
+            <button type="submit" class="btn btn-primary">Raporu göster</button>
+        </div>
+    </div>
+</form>
+
+@if (tarihlerGecerli)
+{
+    if (Model.Satirlar.Count == 0)
+    {
+        <div class="kagit bos-durum mb-3">
+            <p>Bu tarih aralığında randevu yok.</p>
+            <a class="btn btn-outline-secondary" asp-action="Index">Bu ayın raporunu göster</a>
+        </div>
+    }
+    else
+    {
+        <div class="kagit-tablo table-responsive mb-3">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Hizmet</th>
+                        <th class="text-end">Randevu sayısı</th>
+                        <th class="text-end">Tamamlanan</th>
+                        <th class="text-end">Ciro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var satir in Model.Satirlar)
+                    {
+                        <tr>
+                            <td>@satir.HizmetAdi</td>
+                            <td class="text-end">@satir.RandevuSayisi</td>
+                            <td class="text-end">@satir.TamamlananSayisi</td>
+                            <td class="text-end">@satir.Ciro.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td>Toplam</td>
+                        <td class="text-end">@Model.ToplamRandevu</td>
+                        <td class="text-end">@Model.ToplamTamamlanan</td>
+                        <td class="text-end">@Model.ToplamCiro.ToString("C")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+
+    <p class="text-secondary">Ciro sadece tamamlanan randevulardan hesaplanır; reddedilen ve iptal edilen randevular sayılmaz.</p>
+    <p><a href="@apiAdresi">Bu raporu JSON olarak gör (REST API)</a></p>
+}

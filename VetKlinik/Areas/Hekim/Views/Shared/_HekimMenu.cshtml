@@ -1,0 +1,17 @@
+@* Hekim panelinin her sayfasının üstünde görünen sekmeler. Aktif sekme, o anki controller adına göre belirlenir. *@
+@{
+    var aktif = ViewContext.RouteData.Values["controller"]?.ToString();
+    var sekmeler = new (string Controller, string Baslik)[]
+    {
+        ("Panel", "Bugün"),
+        ("Randevular", "Randevularım")
+    };
+}
+<nav class="alan-menu" aria-label="Hekim paneli menüsü">
+    @foreach (var sekme in sekmeler)
+    {
+        <a asp-area="Hekim" asp-controller="@sekme.Controller" asp-action="Index"
+           class="@(sekme.Controller == aktif ? "aktif" : "")"
+           aria-current="@(sekme.Controller == aktif ? "page" : null)">@sekme.Baslik</a>
+    }
+</nav>

@@ -1,0 +1,55 @@
+@model EvcilHayvan
+@* Ekleme ve düzenleme sayfalarının ortak form alanları *@
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="SahipId" class="form-label">Sahibi (üye)</label>
+    @* Modelde SahipId için Türkçe görünen ad olmadığı için etiket ve zorunluluk mesajı burada yazıldı. *@
+    <select asp-for="SahipId" asp-items="ViewBag.Sahipler" class="form-select" data-val-required="Hayvanın sahibini seçin.">
+        <option value="">Üye seçin</option>
+    </select>
+    <span asp-validation-for="SahipId" class="field-validation-error"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="field-validation-error"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <input asp-for="Tur" class="form-control" list="turler" />
+        <datalist id="turler">
+            <option value="Kedi"></option>
+            <option value="Köpek"></option>
+            <option value="Kuş"></option>
+            <option value="Tavşan"></option>
+            <option value="Hamster"></option>
+            <option value="Kaplumbağa"></option>
+            <option value="Diğer"></option>
+        </datalist>
+        <span asp-validation-for="Tur" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Irk" class="form-label"></label>
+    <input asp-for="Irk" class="form-control" />
+    <span asp-validation-for="Irk" class="field-validation-error"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        @* DateOnly için tarih seçici; değer yyyy-MM-dd biçiminde gönderilir. *@
+        <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="DogumTarihi" class="field-validation-error"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="Kilo" class="field-validation-error"></span>
+    </div>
+</div>

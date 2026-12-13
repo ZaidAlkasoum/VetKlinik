@@ -1,0 +1,48 @@
+@model AdminRandevuFormViewModel
+@{
+    ViewData["Title"] = "Randevuyu düzenle";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Randevuyu düzenle</h1>
+        <p>Tarih, hekim, hizmet veya hayvan değişirse uygunluk yeniden kontrol edilir. Hizmet değişirse süre ve ücret yeni hizmetten alınır.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_Form" model="Model" />
+
+        @* Bu alanlar sadece düzenlemede vardır; yeni randevu her zaman "Bekliyor" durumunda oluşur. *@
+        <div class="mb-3">
+            <label asp-for="Durum" class="form-label"></label>
+            <select asp-for="Durum" asp-items="Html.GetEnumSelectList<RandevuDurumu>()" class="form-select"></select>
+            <span asp-validation-for="Durum" class="field-validation-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RetNedeni" class="form-label"></label>
+            <textarea asp-for="RetNedeni" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="RetNedeni" class="field-validation-error"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MuayeneNotu" class="form-label"></label>
+            <textarea asp-for="MuayeneNotu" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="MuayeneNotu" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Değişiklikleri kaydet</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

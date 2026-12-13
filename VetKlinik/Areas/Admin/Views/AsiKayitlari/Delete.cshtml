@@ -1,0 +1,32 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı kaydını sil";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <h1>Aşı kaydı silinsin mi?</h1>
+</div>
+
+<div class="kagit form-dar">
+    <dl class="bilgi mb-3">
+        <dt>Evcil hayvan</dt>
+        <dd>@Model.EvcilHayvan!.Ad (@Model.EvcilHayvan.Sahip!.AdSoyad)</dd>
+        <dt>Aşı</dt>
+        <dd>@Model.AsiAdi</dd>
+        <dt>Yapıldığı tarih</dt>
+        <dd>@Model.YapilmaTarihi.ToString("dd.MM.yyyy")</dd>
+        <dt>Sonraki doz</dt>
+        <dd>@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</dd>
+        <dt>Uygulayan hekim</dt>
+        <dd>@(Model.Veteriner?.AdSoyad ?? "Belirtilmemiş / klinik dışı")</dd>
+    </dl>
+    <p>Bu işlem geri alınamaz.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-danger">Aşı kaydını sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Vazgeç</a>
+        </div>
+    </form>
+</div>

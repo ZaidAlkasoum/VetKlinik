@@ -1,0 +1,27 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Yeni evcil hayvan";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Yeni evcil hayvan</h1>
+        <p>Hayvanı bir üyenin hesabına ekleyin. Fotoğrafı sahibi kendi sayfasından yükleyebilir.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Hayvanı ekle</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,174 @@
+@model HekimRandevuDetayViewModel
+@{
+    var randevu = Model.Randevu;
+    var hayvan = randevu.EvcilHayvan!;
+    var sahip = hayvan.Sahip;
+    ViewData["Title"] = "Randevu ayrıntıları";
+}
+
+<partial name="_HekimMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>@hayvan.Ad, @randevu.Hizmet!.Ad</h1>
+        <p>Tarih: @randevu.Baslangic.ToString("dd.MM.yyyy HH:mm") - @randevu.Bitis.ToString("HH:mm")</p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Randevularıma dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="kagit mb-4">
+            <h2 class="h4">Randevu</h2>
+            <dl class="bilgi">
+                <dt>Durum</dt>
+                <dd><partial name="_DurumRozeti" model="randevu.Durum" /></dd>
+                <dt>Hizmet</dt>
+                <dd>@randevu.Hizmet.Ad (@randevu.SureDakika dk, @randevu.Ucret.ToString("C"))</dd>
+                <dt>Sahibin notu</dt>
+                <dd>@(string.IsNullOrWhiteSpace(randevu.SahipNotu) ? "-" : randevu.SahipNotu)</dd>
+                @if (randevu.Durum == RandevuDurumu.Reddedildi)
+                {
+                    <dt>Ret nedeni</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(randevu.RetNedeni) ? "Belirtilmedi" : randevu.RetNedeni)</dd>
+                }
+                @if (randevu.Durum == RandevuDurumu.Tamamlandi)
+                {
+                    <dt>Muayene notu</dt>
+                    <dd>@randevu.MuayeneNotu</dd>
+                }
+            </dl>
+        </div>
+
+        <div class="kagit">
+            <h2 class="h4">İşlemler</h2>
+
+            @if (randevu.Durum == RandevuDurumu.Bekliyor)
+            {
+                <form asp-action="Onayla" asp-route-id="@randevu.Id" method="post" class="mb-4">
+                    <button type="submit" class="btn btn-primary">Randevuyu onayla</button>
+                </form>
+            }
+
+            @if (randevu.Durum == RandevuDurumu.Bekliyor || randevu.Durum == RandevuDurumu.Onaylandi)
+            {
+                <form asp-action="Reddet" asp-route-id="@randevu.Id" method="post" class="mb-4" data-onay="Randevu reddedilsin mi?">
+                    <label asp-for="RetNedeni" class="form-label"></label>
+                    <textarea asp-for="RetNedeni" class="form-control" rows="2" placeholder="Örn. O gün ameliyattayım, lütfen başka bir gün seçin."></textarea>
+                    <span asp-validation-for="RetNedeni" class="field-validation-error"></span>
+                    <div class="mt-2">
+                        <button type="submit" class="btn btn-outline-danger">Randevuyu reddet</button>
+                    </div>
+                </form>
+            }
+
+            @if (Model.MuayeneNotuGirilebilir)
+            {
+                <form asp-action="MuayeneNotu" asp-route-id="@randevu.Id" method="post">
+                    <label asp-for="MuayeneNotu" class="form-label"></label>
+                    <textarea asp-for="MuayeneNotu" class="form-control" rows="5" maxlength="2000"></textarea>
+                    <span asp-validation-for="MuayeneNotu" class="field-validation-error"></span>
+                    <div class="mt-2">
+                        <button type="submit" class="btn btn-primary">
+                            @(randevu.Durum == RandevuDurumu.Tamamlandi ? "Notu güncelle" : "Notu kaydet ve randevuyu tamamla")
+                        </button>
+                    </div>
+                </form>
+            }
+            else if (randevu.Durum == RandevuDurumu.Onaylandi)
+            {
+                <p class="text-secondary mb-0">Muayene notu randevu günü girilebilir.</p>
+            }
+
+            @if (randevu.Durum == RandevuDurumu.Reddedildi || randevu.Durum == RandevuDurumu.IptalEdildi)
+            {
+                <p class="text-secondary mb-0">Bu randevu için yapılacak işlem yok.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="kagit mb-4">
+            <h2 class="h4">Hayvan</h2>
+            <dl class="bilgi">
+                <dt>Adı</dt>
+                <dd>@hayvan.Ad</dd>
+                <dt>Türü</dt>
+                <dd>@hayvan.Tur</dd>
+                <dt>Irkı</dt>
+                <dd>@(hayvan.Irk ?? "-")</dd>
+                <dt>Yaşı</dt>
+                <dd>@Model.HayvanYasi (doğum: @hayvan.DogumTarihi.ToString("dd.MM.yyyy"))</dd>
+                <dt>Kilo</dt>
+                <dd>@hayvan.Kilo.ToString("0.##") kg</dd>
+            </dl>
+        </div>
+
+        <div class="kagit mb-4">
+            <h2 class="h4">Sahip</h2>
+            <dl class="bilgi">
+                <dt>Ad soyad</dt>
+                <dd>@sahip?.AdSoyad</dd>
+                <dt>Telefon</dt>
+                <dd>@(string.IsNullOrWhiteSpace(sahip?.PhoneNumber) ? "-" : sahip.PhoneNumber)</dd>
+                <dt>E-posta</dt>
+                <dd>@sahip?.Email</dd>
+            </dl>
+        </div>
+
+        <div class="kagit">
+            <h2 class="h4">Aşı karnesi özeti</h2>
+            @if (Model.Takvim.Yaklasan.Count > 0 || Model.Takvim.Geciken.Count > 0)
+            {
+                <div class="karne-ozet">
+                    @if (Model.Takvim.Yaklasan.Count > 0)
+                    {
+                        <div class="kutu kutu-yaklasan">
+                            <strong>Yaklaşan dozlar</strong>
+                            @foreach (var asi in Model.Takvim.Yaklasan)
+                            {
+                                <div>@asi.AsiAdi, Tarih: @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+                            }
+                        </div>
+                    }
+                    @if (Model.Takvim.Geciken.Count > 0)
+                    {
+                        <div class="kutu kutu-geciken">
+                            <strong>Tarihi geçen dozlar</strong>
+                            @foreach (var asi in Model.Takvim.Geciken)
+                            {
+                                <div>@asi.AsiAdi, Tarihi geçti: @asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (Model.Takvim.Gecmis.Count == 0)
+            {
+                <p>Henüz aşı kaydı yok.</p>
+            }
+            else
+            {
+                <p class="small text-secondary mb-2">Son @Math.Min(5, Model.Takvim.Gecmis.Count) kayıt (toplam @Model.Takvim.Gecmis.Count)</p>
+                <ul class="list-unstyled">
+                    @foreach (var asi in Model.Takvim.Gecmis.Take(5))
+                    {
+                        <li class="mb-1">
+                            <strong>@asi.AsiAdi</strong>, @asi.YapilmaTarihi.ToString("dd.MM.yyyy")
+                            @if (asi.Veteriner is not null)
+                            {
+                                <span class="text-secondary">, @asi.Veteriner.AdSoyad</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            <a class="btn btn-outline-primary" asp-action="AsiEkle" asp-route-id="@randevu.Id">Aşı kaydı ekle</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,57 @@
+@model AsiKaydi
+@* Ekleme ve düzenleme sayfalarının ortak form alanları *@
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="EvcilHayvanId" class="form-label"></label>
+    @* Boş seçimde gösterilecek mesaj (sayı alanlarına otomatik eklenen zorunluluk mesajı İngilizce çıkıyor). *@
+    <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select" data-val-required="Evcil hayvan seçin.">
+        <option value="">Evcil hayvan seçin</option>
+    </select>
+    <span asp-validation-for="EvcilHayvanId" class="field-validation-error"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="asiAdlari" />
+    <datalist id="asiAdlari">
+        <option value="Kuduz"></option>
+        <option value="Karma Aşı (FVRCP)"></option>
+        <option value="Karma Aşı (DHPPi)"></option>
+        <option value="Lösemi (FeLV)"></option>
+        <option value="Bronşin"></option>
+        <option value="Leptospiroz"></option>
+        <option value="İç Parazit"></option>
+        <option value="Dış Parazit"></option>
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="field-validation-error"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="YapilmaTarihi" class="form-label"></label>
+        @* DateOnly için tarih seçici; değer yyyy-MM-dd biçiminde gönderilir. *@
+        <input asp-for="YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="YapilmaTarihi" class="field-validation-error"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="SonrakiDozTarihi" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VeterinerId" class="form-label"></label>
+    <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
+        <option value="">Belirtilmemiş / klinik dışı</option>
+    </select>
+    <span asp-validation-for="VeterinerId" class="field-validation-error"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notlar" class="form-label"></label>
+    <textarea asp-for="Notlar" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Notlar" class="field-validation-error"></span>
+</div>

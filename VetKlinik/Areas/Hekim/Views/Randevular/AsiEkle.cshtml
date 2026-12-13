@@ -1,0 +1,65 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı kaydı ekle";
+    Randevu randevu = ViewBag.Randevu;
+}
+
+<partial name="_HekimMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Aşı kaydı ekle</h1>
+        <p>Hayvan: @randevu.EvcilHayvan!.Ad, randevu tarihi: @randevu.Baslangic.ToString("dd.MM.yyyy HH:mm"). Kayıt, hayvanın aşı karnesine sizin adınızla eklenir.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="AsiEkle" asp-route-id="@randevu.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="AsiAdi" class="form-label"></label>
+            <input asp-for="AsiAdi" class="form-control" list="asiAdlari" />
+            <datalist id="asiAdlari">
+                <option value="Kuduz"></option>
+                <option value="Karma Aşı (FVRCP)"></option>
+                <option value="Karma Aşı (DHPPi)"></option>
+                <option value="Lösemi (FeLV)"></option>
+                <option value="Bronşin"></option>
+                <option value="Leptospiroz"></option>
+                <option value="İç Parazit"></option>
+                <option value="Dış Parazit"></option>
+            </datalist>
+            <span asp-validation-for="AsiAdi" class="field-validation-error"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="YapilmaTarihi" class="form-label"></label>
+                <input asp-for="YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <span asp-validation-for="YapilmaTarihi" class="field-validation-error"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                <div class="form-text">İsteğe bağlı.</div>
+                <span asp-validation-for="SonrakiDozTarihi" class="field-validation-error"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notlar" class="form-label"></label>
+            <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Notlar" class="field-validation-error"></span>
+        </div>
+
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Aşı kaydını ekle</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@randevu.Id">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

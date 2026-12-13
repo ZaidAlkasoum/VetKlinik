@@ -1,0 +1,107 @@
+@model AdminAsiKaydiListeViewModel
+@{
+    ViewData["Title"] = "Aşı kayıtları";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Aşı kayıtları</h1>
+        <p>Sonraki doz tarihi geçmiş aşılar "Tarihi geçti", 30 gün içinde olanlar "Yaklaşıyor" olarak işaretlenir.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Aşı kaydı ekle</a>
+</div>
+
+<form asp-action="Index" method="get" class="kagit mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-8 col-lg-6">
+            <label asp-for="EvcilHayvanId" class="form-label"></label>
+            <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select">
+                <option value="">Tüm hayvanlar</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-lg-6 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            @if (Model.EvcilHayvanId.HasValue)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index">Filtreyi temizle</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (Model.Kayitlar.Count == 0)
+{
+    <div class="kagit bos-durum">
+        @if (Model.EvcilHayvanId.HasValue)
+        {
+            <p>Bu hayvanın aşı kaydı yok.</p>
+            <a class="btn btn-primary" asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId">Bu hayvana aşı kaydı ekle</a>
+        }
+        else
+        {
+            <p>Henüz aşı kaydı yok.</p>
+            <a class="btn btn-primary" asp-action="Create">İlk aşı kaydını ekle</a>
+        }
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Evcil hayvan</th>
+                    <th>Aşı</th>
+                    <th>Yapıldığı tarih</th>
+                    <th>Sonraki doz</th>
+                    <th>Uygulayan hekim</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model.Kayitlar)
+                {
+                    var hayvan = kayit.EvcilHayvan!;
+                    <tr>
+                        <td>
+                            <a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@hayvan.Id"><strong>@hayvan.Ad</strong></a>
+                            <div class="small text-secondary">@hayvan.Sahip!.AdSoyad</div>
+                        </td>
+                        <td>@kayit.AsiAdi</td>
+                        <td>@kayit.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @if (kayit.SonrakiDozTarihi is DateOnly sonrakiDoz)
+                            {
+                                <span>@sonrakiDoz.ToString("dd.MM.yyyy")</span>
+                                if (!Model.SonDozIdleri.Contains(kayit.Id))
+                                {
+                                    <span class="badge text-bg-secondary ms-1">Yenilendi</span>
+                                }
+                                else if (sonrakiDoz < bugun)
+                                {
+                                    <span class="badge text-bg-danger ms-1">Tarihi geçti</span>
+                                }
+                                else if (sonrakiDoz <= bugun.AddDays(30))
+                                {
+                                    <span class="badge text-bg-warning ms-1">Yaklaşıyor</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-secondary">-</span>
+                            }
+                        </td>
+                        <td>@(kayit.Veteriner?.AdSoyad ?? "Belirtilmemiş / klinik dışı")</td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@kayit.Id">Düzenle</a>
+                            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@kayit.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

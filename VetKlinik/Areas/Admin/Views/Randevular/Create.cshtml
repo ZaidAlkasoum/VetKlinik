@@ -1,0 +1,27 @@
+@model AdminRandevuFormViewModel
+@{
+    ViewData["Title"] = "Yeni randevu";
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Yeni randevu</h1>
+        <p>Müsaitlik, çalışma saatleri ve çakışma kontrolü otomatik yapılır. Randevu "Bekliyor" durumunda oluşur.</p>
+    </div>
+</div>
+
+<div class="kagit form-dar">
+    <form asp-action="Create" method="post">
+        <partial name="_Form" model="Model" />
+        <div class="form-butonlar">
+            <button type="submit" class="btn btn-primary">Randevuyu oluştur</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

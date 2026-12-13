@@ -1,0 +1,41 @@
+@model AdminRandevuFormViewModel
+@* Ekleme ve düzenleme sayfalarının ortak form alanları *@
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="EvcilHayvanId" class="form-label"></label>
+    <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select">
+        <option value="">Evcil hayvan seçin</option>
+    </select>
+    <span asp-validation-for="EvcilHayvanId" class="field-validation-error"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="HizmetId" class="form-label"></label>
+    <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select">
+        <option value="">Hizmet seçin</option>
+    </select>
+    <span asp-validation-for="HizmetId" class="field-validation-error"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select">
+            <option value="">Hekim seçin</option>
+        </select>
+        <span asp-validation-for="VeterinerId" class="field-validation-error"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Baslangic" class="form-label"></label>
+        <input asp-for="Baslangic" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+        <span asp-validation-for="Baslangic" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="SahipNotu" class="form-label"></label>
+    <textarea asp-for="SahipNotu" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="SahipNotu" class="field-validation-error"></span>
+</div>

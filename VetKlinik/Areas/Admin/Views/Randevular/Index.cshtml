@@ -1,0 +1,100 @@
+@model AdminRandevuListeViewModel
+@{
+    ViewData["Title"] = "Randevular";
+    bool filtreVar = Model.Durum.HasValue || Model.Tarih.HasValue || Model.VeterinerId.HasValue;
+}
+
+<partial name="_AdminMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Randevular</h1>
+        <p>Tüm randevular en yeniden eskiye sıralanır. Bekleyen bir randevuyu onaylamak veya reddetmek için detayını açın.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">Yeni randevu</a>
+</div>
+
+@* Filtre formu GET ile gönderilir; seçilen değerler adres çubuğunda görünür. *@
+<form asp-action="Index" method="get" class="kagit mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="Durum" class="form-label"></label>
+            <select asp-for="Durum" asp-items="Html.GetEnumSelectList<RandevuDurumu>()" class="form-select">
+                <option value="">Tüm durumlar</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="Tarih" class="form-label"></label>
+            @* DateOnly için tarih seçici; değer yyyy-MM-dd biçiminde gönderilir. *@
+            <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label asp-for="VeterinerId" class="form-label"></label>
+            <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select">
+                <option value="">Tüm hekimler</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            @if (filtreVar)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Index">Filtreyi temizle</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (Model.Randevular.Count == 0)
+{
+    <div class="kagit bos-durum">
+        @if (filtreVar)
+        {
+            <p>Seçilen filtrelere uyan randevu yok.</p>
+            <a class="btn btn-outline-secondary" asp-action="Index">Tüm randevuları göster</a>
+        }
+        else
+        {
+            <p>Henüz randevu yok.</p>
+            <a class="btn btn-primary" asp-action="Create">İlk randevuyu oluştur</a>
+        }
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih / saat</th>
+                    <th>Evcil hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.Randevular)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <strong>@randevu.EvcilHayvan!.Ad</strong>
+                            <div class="small text-secondary">@randevu.EvcilHayvan.Sahip!.AdSoyad</div>
+                        </td>
+                        <td>@randevu.Hizmet!.Ad</td>
+                        <td>@randevu.Veteriner!.AdSoyad</td>
+                        <td class="text-end">@randevu.Ucret.ToString("C")</td>
+                        <td><partial name="_DurumRozeti" model="randevu.Durum" /></td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@randevu.Id">Düzenle</a>
+                            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@randevu.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

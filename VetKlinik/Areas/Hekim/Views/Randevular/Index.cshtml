@@ -1,0 +1,65 @@
+@model HekimRandevuListesiViewModel
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<partial name="_HekimMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Randevularım</h1>
+        <p>Varsayılan olarak bugünden itibaren tüm randevularınız listelenir. Bir durum seçerseniz o durumdaki tüm randevular gösterilir.</p>
+    </div>
+</div>
+
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <div>
+        <label asp-for="Durum" class="form-label"></label>
+        <select asp-for="Durum" asp-items="Html.GetEnumSelectList<RandevuDurumu>()" class="form-select">
+            <option value="">Bugünden itibaren (tüm durumlar)</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+</form>
+
+@if (Model.Randevular.Count == 0)
+{
+    <div class="kagit bos-durum">
+        <p>@(Model.Durum.HasValue ? "Bu durumda randevu yok." : "Bugünden itibaren randevunuz yok.")</p>
+    </div>
+}
+else
+{
+    <div class="kagit-tablo table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Tarih ve saat</th>
+                    <th>Hayvan</th>
+                    <th>Sahip</th>
+                    <th>Hizmet</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var randevu in Model.Randevular)
+                {
+                    <tr>
+                        <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @randevu.EvcilHayvan!.Ad
+                            <div class="small text-secondary">@randevu.EvcilHayvan.Tur</div>
+                        </td>
+                        <td>@randevu.EvcilHayvan.Sahip?.AdSoyad</td>
+                        <td>@randevu.Hizmet!.Ad</td>
+                        <td><partial name="_DurumRozeti" model="randevu.Durum" /></td>
+                        <td class="islemler">
+                            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

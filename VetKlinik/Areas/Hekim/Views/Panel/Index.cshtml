@@ -1,0 +1,137 @@
+@model HekimPanelViewModel
+@{
+    ViewData["Title"] = "Bugün";
+}
+
+<partial name="_HekimMenu" />
+
+<div class="sayfa-baslik">
+    <div>
+        <h1>Bugün</h1>
+        <p>@Model.Bugun.ToString("dd.MM.yyyy") @Gunler.Ad(Model.Bugun.DayOfWeek), @Model.Hekim.AdSoyad</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Randevular" asp-action="Index">Tüm randevularım</a>
+</div>
+
+<div class="ozet-sayilar">
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.BugunkuRandevular.Count</div>
+        <div class="etiket-metin">Bugünkü randevu</div>
+    </div>
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.OnayBekleyenler.Count</div>
+        <div class="etiket-metin">Onay bekleyen</div>
+    </div>
+    <div class="sayi-kutu">
+        <div class="sayi">@Model.BuHaftaTamamlanan</div>
+        <div class="etiket-metin">Bu hafta tamamlanan</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="h3 mb-3">Bugünün randevuları</h2>
+        @if (Model.BugunkuRandevular.Count == 0)
+        {
+            <div class="kagit bos-durum mb-4">
+                <p>Bugün için randevunuz yok.</p>
+            </div>
+        }
+        else
+        {
+            <div class="kagit-tablo table-responsive mb-4">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Saat</th>
+                            <th>Hayvan</th>
+                            <th>Sahip</th>
+                            <th>Hizmet</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var randevu in Model.BugunkuRandevular)
+                        {
+                            <tr>
+                                <td>@randevu.Baslangic.ToString("HH:mm") - @randevu.Bitis.ToString("HH:mm")</td>
+                                <td>
+                                    @randevu.EvcilHayvan!.Ad
+                                    <div class="small text-secondary">@randevu.EvcilHayvan.Tur</div>
+                                </td>
+                                <td>@randevu.EvcilHayvan.Sahip?.AdSoyad</td>
+                                <td>@randevu.Hizmet!.Ad</td>
+                                <td><partial name="_DurumRozeti" model="randevu.Durum" /></td>
+                                <td class="islemler">
+                                    <a class="btn btn-outline-secondary" asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">Detay</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <h2 class="h3 mb-3">Onay bekleyen randevular</h2>
+        @if (Model.OnayBekleyenler.Count == 0)
+        {
+            <div class="kagit bos-durum">
+                <p>Onay bekleyen randevu yok.</p>
+            </div>
+        }
+        else
+        {
+            <div class="kagit-tablo table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tarih ve saat</th>
+                            <th>Hayvan</th>
+                            <th>Sahip</th>
+                            <th>Hizmet</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var randevu in Model.OnayBekleyenler)
+                        {
+                            <tr>
+                                <td>@randevu.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    @randevu.EvcilHayvan!.Ad
+                                    <div class="small text-secondary">@randevu.EvcilHayvan.Tur</div>
+                                </td>
+                                <td>@randevu.EvcilHayvan.Sahip?.AdSoyad</td>
+                                <td>@randevu.Hizmet!.Ad</td>
+                                <td class="islemler">
+                                    @* Reddetmek için neden yazılabilen form, randevunun detay sayfasındadır *@
+                                    <form asp-controller="Randevular" asp-action="Onayla" asp-route-id="@randevu.Id" method="post" class="d-inline">
+                                        <input type="hidden" name="returnUrl" value="/Hekim/Panel" />
+                                        <button type="submit" class="btn btn-primary">Onayla</button>
+                                    </form>
+                                    <a class="btn btn-outline-secondary" asp-controller="Randevular" asp-action="Details" asp-route-id="@randevu.Id">İncele</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="kagit">
+            <h2 class="h4">Haftalık müsaitliğim</h2>
+            <p class="small text-secondary">Müsaitlik saatlerinizi klinik yönetimi düzenler. Değişiklik için yöneticiye başvurun.</p>
+            <dl class="bilgi">
+                @foreach (var gun in Gunler.HaftaSirasi)
+                {
+                    var araliklar = Model.Hekim.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.Baslangic).ToList();
+                    <dt>@Gunler.Ad(gun)</dt>
+                    <dd>@(araliklar.Count == 0 ? "Çalışmıyor" : string.Join(", ", araliklar.Select(m => $"{m.Baslangic:HH:mm} - {m.Bitis:HH:mm}")))</dd>
+                }
+            </dl>
+        </div>
+    </div>
+</div>
