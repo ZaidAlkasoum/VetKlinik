@@ -1,0 +1,217 @@
+# VetKlinik REST API ve MCP örnek istekleri
+# Visual Studio'da veya VS Code "REST Client" eklentisiyle her isteğin üstündeki "Send Request" bağlantısına tıklayın.
+#
+# Uygulamayı çalıştırın (http profili): http://localhost:5095
+# Üye uç noktaları için erişim anahtarı: üye olarak giriş yapın (örn. uye@vetklinik.com / uye123),
+# "Hesabım" sayfasında "Anahtar oluştur" deyin ve gösterilen vk_... anahtarını aşağıdaki @anahtar satırına yapıştırın.
+# Anahtar sadece üyelere verilir. Admin raporu tarayıcı çereziyle çalışır: en kolayı admin olarak giriş yapıp
+# /swagger sayfasından denemektir. Buradan denemek için admin girişinden sonra tarayıcının geliştirici araçlarından
+# (Application > Cookies) ".AspNetCore.Identity.Application" çerezinin değerini @adminCerezi satırına yapıştırın.
+
+@adres = http://localhost:5095
+@anahtar = vk_...
+@adminCerezi = ...
+
+############################################################
+# HİZMETLER (herkese açık)
+############################################################
+
+### Aktif hizmetleri listele
+GET {{adres}}/api/hizmetler?aktif=true
+Accept: application/json
+
+### Tüm hizmetler (aktif + pasif)
+GET {{adres}}/api/hizmetler
+
+### Tek hizmet -> 200
+GET {{adres}}/api/hizmetler/1
+
+### Olmayan hizmet -> 404 { "mesaj": "Hizmet bulunamadı." }
+GET {{adres}}/api/hizmetler/9999
+
+############################################################
+# VETERİNER HEKİMLER (herkese açık)
+############################################################
+
+### Tüm (aktif) veteriner hekimler
+GET {{adres}}/api/veterinerler
+
+### LINQ filtreleri: uzmanlığında "cerrahi" geçen ve 3 numaralı hizmeti (Kısırlaştırma) verebilen hekimler
+GET {{adres}}/api/veterinerler?uzmanlik=cerrahi&hizmetId=3
+
+### Tek hekim -> 200
+GET {{adres}}/api/veterinerler/1
+
+### Olmayan hekim -> 404
+GET {{adres}}/api/veterinerler/9999
+
+### Belirli bir tarihte, seçilen hizmet için uygun hekimler ve boş saatler -> 200
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-10
+
+### Hatalı tarih -> 400 { "mesaj": "..." }
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1&tarih=10.12.2026
+
+### Geçmiş tarih -> 400
+GET {{adres}}/api/veterinerler/uygun?hizmetId=1&tarih=2020-01-01
+
+### Olmayan hizmet -> 404
+GET {{adres}}/api/veterinerler/uygun?hizmetId=9999&tarih=2026-12-10
+
+############################################################
+# EVCİL HAYVANLAR (giriş gerekir: Bearer anahtarı veya çerez)
+############################################################
+
+### Anahtarsız istek -> 401
+GET {{adres}}/api/evcilhayvanlar
+
+### Üyenin kendi hayvanları -> 200
+GET {{adres}}/api/evcilhayvanlar
+Authorization: Bearer {{anahtar}}
+
+### Bir hayvanın aşı geçmişi, yaklaşan ve geciken aşıları (1 = Pamuk) -> 200
+GET {{adres}}/api/evcilhayvanlar/1/asilar
+Authorization: Bearer {{anahtar}}
+
+### Başka bir üyenin hayvanı (3 = Limon, uye2'nin) -> 404
+GET {{adres}}/api/evcilhayvanlar/3/asilar
+Authorization: Bearer {{anahtar}}
+
+############################################################
+# RANDEVULAR (giriş gerekir)
+############################################################
+
+### Randevularım -> 200 (üye: kendi hayvanlarının randevuları)
+GET {{adres}}/api/randevular
+Authorization: Bearer {{anahtar}}
+
+### Duruma göre filtre (Bekliyor, Onaylandi, Reddedildi, Tamamlandi, IptalEdildi) -> 200
+GET {{adres}}/api/randevular?durum=Bekliyor
+Authorization: Bearer {{anahtar}}
+
+### Geçersiz durum -> 400
+GET {{adres}}/api/randevular?durum=Belirsiz
+Authorization: Bearer {{anahtar}}
+
+### Tek randevu -> 200 (başkasına aitse 404)
+GET {{adres}}/api/randevular/1
+Authorization: Bearer {{anahtar}}
+
+### Yeni randevu talebi -> 201 Created + Location başlığı
+# Önce yukarıdaki "uygun" isteğiyle boş bir saat seçin. Randevu "Bekliyor" durumunda oluşur.
+POST {{adres}}/api/randevular
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 2,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-10T14:00:00",
+  "sahipNotu": "Kontrol muayenesi"
+}
+
+### Aynı saate ikinci kez -> 400 { "mesaj": "... çakışıyor." }
+POST {{adres}}/api/randevular
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-10T14:00:00"
+}
+
+### Eksik/hatalı alanlar -> 400 (otomatik model doğrulaması)
+POST {{adres}}/api/randevular
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 0,
+  "hizmetId": 1,
+  "veterinerId": 1
+}
+
+############################################################
+# RAPORLAR (sadece Admin)
+############################################################
+
+### Hizmet türüne göre randevu sayısı ve ciro (admin çereziyle) -> 200
+GET {{adres}}/api/raporlar/hizmetler?baslangic=2026-12-01&bitis=2026-12-31
+Cookie: .AspNetCore.Identity.Application={{adminCerezi}}
+
+### Başlangıç bitişten sonra -> 400
+GET {{adres}}/api/raporlar/hizmetler?baslangic=2026-12-31&bitis=2026-12-01
+Cookie: .AspNetCore.Identity.Application={{adminCerezi}}
+
+### Üye anahtarıyla -> 403 (rapor sadece Admin içindir)
+GET {{adres}}/api/raporlar/hizmetler
+Authorization: Bearer {{anahtar}}
+
+### Girişsiz -> 401
+GET {{adres}}/api/raporlar/hizmetler
+
+############################################################
+# MCP SUNUCUSU (JSON-RPC, sadece üye anahtarıyla)
+############################################################
+
+### MCP: anahtarsız -> 401
+POST {{adres}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
+
+### MCP: bağlantı başlat (initialize)
+POST {{adres}}/mcp
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"http-dosyasi","version":"1.0"}}}
+
+### MCP: araçları listele
+POST {{adres}}/mcp
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+
+{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+
+### MCP: "Pamuk'un bir sonraki aşısı ne zaman?"
+POST {{adres}}/mcp
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"asi_takvimi","arguments":{"hayvanAdi":"Pamuk"}}}
+
+### MCP: uygun saatler
+POST {{adres}}/mcp
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"uygun_saatler","arguments":{"hizmetId":1,"tarih":"2026-12-10"}}}
+
+### MCP: randevu oluştur (veri yazan araç)
+POST {{adres}}/mcp
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"randevu_olustur","arguments":{"hayvanAdi":"Karabaş","hizmetId":1,"veterinerId":1,"tarihSaat":"2026-12-10 15:00","not":"Asistan üzerinden alındı"}}}
+
+### MCP: randevularım
+POST {{adres}}/mcp
+Authorization: Bearer {{anahtar}}
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"randevularim","arguments":{}}}
