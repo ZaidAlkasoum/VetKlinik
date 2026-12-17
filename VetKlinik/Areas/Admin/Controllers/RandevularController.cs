@@ -18,11 +18,13 @@ public class RandevularController : Controller
 {
     private readonly AppDbContext _db;
     private readonly RandevuService _randevuServisi;
+    private readonly TimeProvider _zaman;
 
-    public RandevularController(AppDbContext db, RandevuService randevuServisi)
+    public RandevularController(AppDbContext db, RandevuService randevuServisi, TimeProvider zaman)
     {
         _db = db;
         _randevuServisi = randevuServisi;
+        _zaman = zaman;
     }
 
     // GET: /Admin/Randevular?durum=Bekliyor&tarih=2026-12-03&veterinerId=1
@@ -52,6 +54,7 @@ public class RandevularController : Controller
             Durum = durum,
             Tarih = tarih,
             VeterinerId = veterinerId,
+            Simdi = _zaman.GetLocalNow().DateTime,
             Randevular = await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync(),
             Veterinerler = await _db.Veterinerler
                 .OrderBy(v => v.AdSoyad)

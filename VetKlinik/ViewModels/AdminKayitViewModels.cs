@@ -21,6 +21,9 @@ public class AdminRandevuListeViewModel
 
     public List<Randevu> Randevular { get; set; } = new();
     public List<SelectListItem> Veterinerler { get; set; } = new();
+
+    // Saati geçtiği hâlde hâlâ "Bekliyor" duran randevuları listede işaretlemek için kullanılır.
+    public DateTime Simdi { get; set; }
 }
 
 // Admin randevu ekleme/düzenleme formu. Durum, muayene notu ve ret nedeni sadece düzenlemede kullanılır.
